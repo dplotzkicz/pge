@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISP AI STRATEGY [v.2.5]</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Font: IBM Plex Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- TECHNOBRUTALIST CORE STYLES --- */
+
+        html {
+            /* This makes the 'slides' snap */
+            scroll-snap-type: y mandatory;
+            background-color: #000;
+        }
+
+        body {
+            font-family: 'IBM Plex Mono', monospace;
+            background-color: #000;
+            color: #39FF14; /* Neon Lime */
+            overflow-y: scroll; /* Always show scrollbar to prevent layout shift */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* --- CRT SCANLINE & VIGNETTE EFFECT --- */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.03));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 1000;
+            animation: flicker 0.15s infinite;
+            opacity: 0.5;
+        }
+        
+        /* --- BRUTALIST SCROLLBAR --- */
+        ::-webkit-scrollbar {
+            width: 12px;
+            background-color: #000;
+            border-left: 2px solid #39FF14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #FF00FF; /* Neon Fuchsia */
+            border: 2px solid #000;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: #FFFF00; /* Neon Yellow */
+        }
+
+        /* --- SLIDE SECTION STYLING --- */
+        .slide {
+            scroll-snap-align: start;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 4rem;
+            position: relative;
+            border-bottom: 2px solid #39FF14;
+            overflow: hidden; /* For containing animated elements */
+        }
+        @media (max-width: 768px) {
+            .slide {
+                padding: 1rem;
+            }
+        }
+
+        /* --- GLITCH ANIMATION --- */
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-5px, 5px); }
+            40% { transform: translate(-5px, -5px); }
+            60% { transform: translate(5px, 5px); }
+            80% { transform: translate(5px, -5px); }
+            100% { transform: translate(0); }
+        }
+        .glitch {
+            animation: glitch 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+        }
+        
+        @keyframes glitch-fast {
+            0% { text-shadow: 0.05em 0 0 #FF00FF, -0.05em 0 0 #00FFFF; }
+            25% { text-shadow: 0.05em 0 0 #FF00FF, -0.05em 0 0 #00FFFF; }
+            50% { text-shadow: 0.02em 0.02em 0 #FF00FF, -0.02em -0.02em 0 #00FFFF; }
+            75% { text-shadow: -0.05em 0 0 #FF00FF, 0.05em 0 0 #00FFFF; }
+            100% { text-shadow: -0.05em 0 0 #FF00FF, 0.05em 0 0 #00FFFF; }
+        }
+        .glitch-fast {
+            animation: glitch-fast 1s steps(4) infinite;
+        }
+
+        /* --- FLICKER ANIMATIONS --- */
+        @keyframes flicker {
+            0% { opacity: 0.4; }
+            50% { opacity: 0.6; }
+            100% { opacity: 0.4; }
+        }
+        @keyframes text-flicker {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+        .text-flicker {
+            animation: text-flicker 1.5s infinite;
+        }
+        
+        /* --- COLOR CYCLE --- */
+        @keyframes color-cycle {
+            0% { border-color: #39FF14; }
+            25% { border-color: #FF00FF; }
+            50% { border-color: #00FFFF; }
+            75% { border-color: #FFFF00; }
+            100% { border-color: #39FF14; }
+        }
+        .color-cycle-border {
+            animation: color-cycle 4s linear infinite;
+        }
+
+        /* --- BRUTALIST BUTTON --- */
+        .btn-brutal {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            font-size: 1.125rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            background-color: transparent;
+            color: #39FF14;
+            border: 3px solid #39FF14;
+            box-shadow: 5px 5px 0 #39FF14;
+            transition: all 0.1s ease-in-out;
+            text-decoration: none;
+        }
+        .btn-brutal:hover {
+            background-color: #39FF14;
+            color: #000;
+            box-shadow: 0 0 0 #39FF14;
+            transform: translate(5px, 5px);
+            transition: none; /* ABRUPT! */
+        }
+        .btn-brutal:active {
+            transform: translate(2px, 2px);
+        }
+        
+        /* --- NAVIGATION --- */
+        #page-nav {
+            position: fixed;
+            top: 50%;
+            right: 1.5rem;
+            transform: translateY(-50%);
+            z-index: 500;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #FF00FF;
+            padding: 0.5rem;
+            backdrop-filter: blur(4px);
+        }
+        .nav-pip {
+            display: block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #39FF14;
+            margin: 0.75rem 0.5rem;
+            cursor: pointer;
+            transition: none; /* NO TRANSITIONS */
+        }
+        .nav-pip:hover {
+            background-color: #FFFF00;
+            border-color: #FFFF00;
+        }
+        .nav-pip.active {
+            background-color: #FF00FF;
+            border-color: #FF00FF;
+            transform: scale(1.2);
+        }
+        
+        /* --- PROGRESS BAR --- */
+        #progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 10px;
+            background-color: #FF00FF; /* Fuchsia */
+            width: 0%;
+            z-index: 1000;
+            box-shadow: 0 0 10px #FF00FF, 0 0 20px #FF00FF;
+        }
+        
+        /* --- FLASH EFFECT --- */
+        .flash-bang {
+            animation: flash 0.1s 1;
+        }
+        @keyframes flash {
+            0% { background-color: #fff; }
+            100% { background-color: #000; }
+        }
+
+        /* --- MARQUEE (Toolkit Slide) --- */
+        .marquee {
+            width: 100%;
+            overflow: hidden;
+            background: #111;
+            border-top: 2px solid #00FFFF;
+            border-bottom: 2px solid #00FFFF;
+            padding: 1rem 0;
+            margin: 0.5rem 0;
+        }
+        .marquee span {
+            display: inline-block;
+            white-space: nowrap;
+            padding-left: 100%;
+            animation: marquee 15s linear infinite;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #00FFFF; /* Cyan */
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-100%); }
+        }
+        
+        /* --- HIGHLIGHT COLORS --- */
+        .highlight-fuchsia { color: #FF00FF; }
+        .highlight-cyan { color: #00FFFF; }
+        .highlight-yellow { color: #FFFF00; }
+        
+        /* --- SLIDE HEADER --- */
+        .slide-header {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #FFFF00;
+            text-transform: uppercase;
+        }
+        
+    </style>
+</head>
+
+<body id="main-body">
+
+    <!-- === PROGRESS BAR === -->
+    <div id="progress-bar"></div>
+    
+    <!-- === NAVIGATION === -->
+    <nav id="page-nav">
+        <a class="nav-pip" href="#slide-1" data-slide="1"></a>
+        <a class="nav-pip" href="#slide-2" data-slide="2"></a>
+        <a class="nav-pip" href="#slide-3" data-slide="3"></a>
+        <a class="nav-pip" href="#slide-4" data-slide="4"></a>
+        <a class="nav-pip" href="#slide-5" data-slide="5"></a>
+        <a class="nav-pip" href="#slide-6" data-slide="6"></a>
+        <a class="nav-pip" href="#slide-7" data-slide="7"></a>
+        <a class="nav-pip" href="#slide-8" data-slide="8"></a>
+        <a class="nav-pip" href="#slide-9" data-slide="9"></a>
+        <a class="nav-pip" href="#slide-10" data-slide="10"></a>
+        <a class="nav-pip" href="#slide-11" data-slide="11"></a>
+        <a class="nav-pip" href="#slide-12" data-slide="12"></a>
+    </nav>
+    
+    <!-- === WARNING BANNER === -->
+    <div class="fixed top-0 left-0 w-full bg-yellow-400 text-black text-center p-2 z-50 font-bold text-lg">
+        <span class="glitch-fast">! ! !</span> WARNING: ISP AI STRATEGY DEPLOYMENT IN-PROGRESS <span class="glitch-fast">! ! !</span>
+    </div>
+
+    <main>
+
+        <!-- === SLIDE 1: TITLE === -->
+        <section id="slide-1" class="slide text-center">
+            <h1 class="text-5xl md:text-9xl font-bold uppercase glitch-fast">
+                FORGING
+                <br>
+                <span class="highlight-fuchsia">OUR FUTURE</span>
+            </h1>
+            <p class="text-xl md:text-3xl mt-8 tracking-widest">
+                An Integrated AI Strategy for ISP
+            </p>
+            <p class="absolute bottom-10 text-xl animate-pulse">
+                [SCROLL / CLICK NAV]
+            </p>
+        </section>
+
+        <!-- === SLIDE 2: VISION === -->
+        <section id="slide-2" class="slide">
+            <div class="slide-header">[SECTION 01: VISION]</div>
+            <div class="w-full max-w-4xl">
+                <h2 class="text-4xl md:text-6xl font-bold uppercase mb-8 highlight-yellow">Our Collective AI Vision</h2>
+                <p class="text-lg md:text-2xl leading-relaxed">
+                    AI is a powerful <span class="highlight-fuchsia font-bold">changemaker</span> with the potential to open doors and inspire students to be capable in a rapidly changing world. Our vision is to empower students to engage with AI as a tool for personalized <span class="highlight-cyan font-bold">curiosity</span> and deeper learning. We recognize that while the technology can enhance <span class="highlight-yellow font-bold">competency</span>, the true purpose of education remains <span class="highlight-fuchsia font-bold">human</span> connection and compassionate guidance. Our collective goal is to ensure students use AI to amplify their own unique voices and develop the critical skills needed for a <span class="highlight-cyan font-bold">purposeful</span> life.
+                </p>
+            </div>
+        </section>
+
+        <!-- === SLIDE 3: TOOLKIT === -->
+        <section id="slide-3" class="slide">
+            <div class="slide-header">[SECTION 02: THE TOOLKIT]</div>
+            <h2 class="text-4xl md:text-6xl font-bold uppercase mb-12 text-center glitch-fast highlight-cyan">Our Formal AI Toolkit</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-7xl">
+                <!-- TOOL 1 -->
+                <div class="border-4 border-fuchsia-500 p-6 h-full flex flex-col color-cycle-border">
+                    <h3 class="text-3xl font-bold mb-4">Gemini & NotebookLM</h3>
+                    <p class="text-lg">For <span class="highlight-yellow">productivity, research, and analysis</span> within our secure Google Workspace.</p>
+                </div>
+                <!-- TOOL 2 -->
+                <div class="border-4 border-lime-400 p-6 h-full flex flex-col">
+                    <h3 class="text-3xl font-bold mb-4">Toddle AI</h3>
+                    <p class="text-lg">For <span class="highlight-yellow">teacher-centric</span> lesson planning, assessment, and curriculum design. For <span class="highlight-yellow">student-centred</span> personalized AI Tutors.</p>
+                </div>
+                <!-- TOOL 3 -->
+                <div class="border-4 border-cyan-400 p-6 h-full flex flex-col color-cycle-border">
+                    <h3 class="text-3xl font-bold mb-4">Canva AI</h3>
+                    <p class="text-lg">For <span class="highlight-yellow">creative expression</span>, design, and visual media literacy.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- === SLIDE 4: WHY A TOOLKIT === -->
+        <section id="slide-4" class="slide">
+            <div class="slide-header">[SECTION 03: RATIONALE]</div>
+            <h2 class="text-4xl md:text-6xl font-bold uppercase mb-8 text-center highlight-fuchsia">Why a Formal Toolkit?</h2>
+            <p class="text-2xl text-center mb-8">Moving beyond the 'pilot trap' to build deep, institutional capacity.</p>
+            
+            <!-- This is the wild surprise: animated marquees -->
+            <div class="w-full max-w-6xl space-y-4">
+                <div class="marquee" style="animation-duration: 20s;">
+                    <span>SAFETY: VETTED, GDPR-COMPLIANT TOOLS REDUCE RISK. SAFETY: VETTED, GDPR-COMPLIANT TOOLS REDUCE RISK.</span>
+                </div>
+                <div class="marquee" style="animation-duration: 18s; animation-direction: reverse;">
+                    <span style="color: #FF00FF;">OVERSIGHT: CLEAR VIEW OF AI USE AND DATA FLOW. OVERSIGHT: CLEAR VIEW OF AI USE AND DATA FLOW.</span>
+                </div>
+                <div class="marquee" style="animation-duration: 22s;">
+                    <span>SKILLS CAPACITY: WE CAN TRAIN DEEPLY ON A CORE SET OF TOOLS. SKILLS CAPACITY: WE CAN TRAIN DEEPLY ON A CORE SET OF TOOLS.</span>
+                </div>
+                <div class="marquee" style="animation-duration: 16s; animation-direction: reverse;">
+                    <span style="color: #FFFF00;">INTEROPERABILITY: TOOLS THAT WORK WITHIN OUR EXISTING ECOSYSTEM. INTEROPERABILITY: TOOLS THAT WORK WITHIN OUR EXISTING ECOSYSTEM.</span>
+                </div>
+                <div class="marquee" style="animation-duration: 25s;">
+                    <span style="color: #FF00FF;">COMPLIANCE: ESSENTIAL FOR MANAGING OUR "HIGH-RISK" STATUS UNDER THE EU AI ACT. COMPLIANCE: ESSENTIAL FOR MANAGING OUR "HIGH-RISK" STATUS UNDER THE EU AI ACT.</span>
+                </div>
+            </div>
+        </section>
+        
+        <!-- === SLIDE 5: MANDATE === -->
+        <section id="slide-5" class="slide">
+            <div class="slide-header">[SECTION 04: MANDATE]</div>
+            <div class="w-full max-w-5xl text-center flex flex-col items-center">
+                <h2 class="text-9xl font-bold glitch text-yellow-400">[!]</h2>
+                <h2 class="text-4xl md:text-6xl font-bold uppercase my-8 highlight-yellow">A Mandate for Competency</h2>
+                <p class="text-xl md:text-3xl leading-relaxed border-4 border-yellow-400 p-8">
+                    The <span class="highlight-cyan">EU AI Act (Article 4)</span> legally requires us to ensure AI literacy for all staff. This is our plan to not only comply, but to <span class="highlight-fuchsia font-bold">LEAD</span>.
+                </p>
+            </div>
+        </section>
+
+        <!-- === SLIDE 6: COMPETENCY PLAN === -->
+        <section id="slide-6" class="slide">
+            <div class="slide-header">[SECTION 05: COMPETENCY_PLAN.EXE]</div>
+            <div class="w-full max-w-4xl">
+                <h2 class="text-4xl md:text-6xl font-bold uppercase mb-12 highlight-cyan">Our Competency Plan</h2>
+                <ul class="space-y-6">
+                    <li class="text-2xl md:text-3xl border-2 border-lime-400 p-4 shadow-[5px_5px_0_#39FF14] hover:bg-lime-400 hover:text-black hover:translate-x-2 hover:translate-y-2 transition-none cursor-pointer">
+                        <span class="highlight-fuchsia font-bold mr-4">&gt;</span><span class="font-bold">Teacher Benchmark:</span> All ISP teachers will meet a benchmark for AI competency. Most already have.
+                    </li>
+                    <li class="text-2xl md:text-3xl border-2 border-lime-400 p-4 shadow-[5px_5px_0_#39FF14] hover:bg-lime-400 hover:text-black hover:translate-x-2 hover:translate-y-2 transition-none cursor-pointer">
+                        <span class="highlight-fuchsia font-bold mr-4">&gt;</span><span class="font-bold">Student Literacy:</span> Explicit AI literacy instruction based on the UNESCO/ISTE Frameworks.
+                    </li>
+                    <li class="text-2xl md:text-3xl border-2 border-lime-400 p-4 shadow-[5px_5px_0_#39FF14] hover:bg-lime-400 hover:text-black hover:translate-x-2 hover:translate-y-2 transition-none cursor-pointer">
+                        <span class="highlight-fuchsia font-bold mr-4">&gt;</span><span class="font-bold">Community Engagement:</span> A “Day of AI" event to engage our entire community in this new literacy.
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- === SLIDE 7: TECH PLAN === -->
+        <section id="slide-7" class="slide">
+            <div class="slide-header">[SECTION 06: GOVERNANCE]</div>
+            <div class="w-full max-w-5xl text-center">
+                <h2 class="text-4xl md:text-6xl font-bold uppercase mb-12 highlight-yellow">The ISP Tech Plan</h2>
+                <p class="text-3xl mb-8 text-flicker">Our Central Source of Truth</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="border-2 border-cyan-400 p-4 text-center text-lg md:text-xl font-bold h-full flex items-center justify-center hover:bg-cyan-400 hover:text-black transition-none cursor-default">Approved Tools & Vetting</div>
+                    <div class="border-2 border-cyan-400 p-4 text-center text-lg md:text-xl font-bold h-full flex items-center justify-center hover:bg-cyan-400 hover:text-black transition-none cursor-default">Use Expectations & Policies</div>
+                    <div class="border-2 border-cyan-400 p-4 text-center text-lg md:text-xl font-bold h-full flex items-center justify-center hover:bg-cyan-400 hover:text-black transition-none cursor-default">Data Governance Records</div>
+                    <div class="border-2 border-red-500 p-4 text-center text-lg md:text-xl font-bold h-full flex items-center justify-center bg-red-500 text-black hover:bg-black hover:text-red-500 transition-none cursor-default">Risk Management (EU AI Act)</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- === SLIDE 8: DATA & COMPLIANCE === -->
+        <section id="slide-8" class="slide">
+            <div class="slide-header">[SECTION 07: RISK_MITIGATION]</div>
+            <div class="w-full max-w-6xl">
+                <h2 class="text-4xl md:text-6xl font-bold uppercase mb-12 highlight-fuchsia">AI, Data & Compliance</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="border-l-8 border-red-500 pl-6">
+                        <h3 class="text-3xl font-bold mb-4 text-red-500">The 'Shadow AI' Risk</h3>
+                        <p class="text-xl">If we do not provide safe, powerful tools, our community will find their own—in a much less safe and compliant manner.</p>
+                    </div>
+                    <div class="border-l-8 border-cyan-400 pl-6">
+                        <h3 class="text-3xl font-bold mb-4 text-cyan-400">A New Compliance Tool</h3>
+                        <p class="text-xl">We will ask how our use of AI can make us <span class="font-bold">MORE</span> compliant, not less.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- === SLIDE 9: BALANCING ACT === -->
+        <section id="slide-9" class="slide">
+            <div class="slide-header">[SECTION 08: GUIDING_QUESTION]</div>
+            <div class="w-full max-w-6xl text-center">
+                <h2 class="text-4xl md:text-6xl font-bold uppercase mb-12 highlight-yellow text-flicker">The Balancing Act</h2>
+                
+                <div class="flex flex-col md:flex-row items-center justify-center gap-8 mb-12">
+                    <div class="border-4 border-lime-400 p-8 w-full md:w-1/2">
+                        <h3 class="text-3xl font-bold">TRADITIONAL
+                        <br>CURRICULUM</h3>
+                    </div>
+                    <div class="text-5xl font-bold highlight-fuchsia glitch-fast">&lt;=&gt;</div>
+                    <div class="border-4 border-fuchsia-500 p-8 w-full md:w-1/2">
+                        <h3 class="text-3xl font-bold">REAL-WORLD
+                        <br>AI TOOLS</h3>
+                    </div>
+                </div>
+                
+                <p class="text-xl md:text-2xl leading-relaxed bg-black border-2 border-lime-400 p-6">
+                    <span class="text-lime-400 font-bold block mb-2">// Our Guiding Question for Continued Exploration</span>
+                    How do we balance the needs of a traditional curriculum with the real-world AI tools our students need to succeed?
+                </p>
+            </div>
+        </section>
+
+        <!-- === SLIDE 10: KEY PILLARS === -->
+        <section id="slide-10" class="slide">
+            <div class="slide-header">[SECTION 09: PILLARS]</div>
+            <h2 class="text-4xl md:text-6xl font-bold uppercase mb-12 text-center highlight-cyan">Our Strategy: Key Pillars</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-7xl">
+                <!-- PILLAR 1 -->
+                <div class="border-4 border-yellow-400 p-6 text-center h-full flex flex-col justify-center items-center hover:bg-yellow-400 hover:text-black transition-none cursor-pointer">
+                    <h3 class="text-3xl font-bold mb-4">Formal Toolkit</h3>
+                    <p class="text-lg">Vetted, safe, and integrated tools (Gemini, Toddle, Canva).</p>
+                </div>
+                <!-- PILLAR 2 -->
+                <div class="border-4 border-yellow-400 p-6 text-center h-full flex flex-col justify-center items-center hover:bg-yellow-400 hover:text-black transition-none cursor-pointer">
+                    <h3 class="text-3xl font-bold mb-4">Total Competency</h3>
+                    <p class="text-lg">Meeting the EU AI Act mandate with literacy for all.</p>
+                </div>
+                <!-- PILLAR 3 -->
+                <div class="border-4 border-yellow-400 p-6 text-center h-full flex flex-col justify-center items-center hover:bg-yellow-400 hover:text-black transition-none cursor-pointer">
+                    <h3 class="text-3xl font-bold mb-4">Proactive Compliance</h3>
+                    <p class="text-lg">Using our Tech Plan to manage risk and prevent 'Shadow AI'.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- === SLIDE 11: FUTURE-READY === -->
+        <section id="slide-11" class="slide">
+            <div class="slide-header">[SECTION 10: EVOLUTION]</div>
+            <div class="w-full max-w-4xl text-center">
+                <h2 class="text-4xl md:text-6xl font-bold uppercase mb-8 highlight-fuchsia text-flicker">Dynamic & Future-Ready</h2>
+                <p class="text-2xl md:text-3xl leading-relaxed border-4 border-fuchsia-500 p-8 shadow-[10px_10px_0_#FF00FF]">
+                    The AI landscape is changing. We will <span class="highlight-yellow font-bold">re-evaluate</span> these toolkit choices and policies every <span class="highlight-yellow font-bold">1-2 years</span> to ensure we remain safe, compliant, and effective.
+                </p>
+            </div>
+        </section>
+
+        <!-- === SLIDE 12: QUESTIONS === -->
+        <section id="slide-12" class="slide">
+            <div class="slide-header">[SECTION 11: END_OF_LINE]</div>
+            <div class="w-full max-w-4xl text-center">
+                <h2 class="text-7xl md:text-9xl font-bold uppercase glitch">
+                    QUESTIONS?
+                </h2>
+                <p class="text-3xl my-12 text-flicker">
+                    Let's discuss our AI future.
+                </p>
+                <a href="mailto:your-email@isp.cz" class="btn-brutal">
+                    [Contact_Lead]
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const progressBar = document.getElementById('progress-bar');
+            const mainBody = document.getElementById('main-body');
+            const navPips = document.querySelectorAll('.nav-pip');
+            const sections = document.querySelectorAll('.slide');
+
+            // --- PROGRESS BAR ---
+            function updateProgress() {
+                const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const scrollTop = window.scrollY;
+                const progress = (scrollTop / scrollableHeight) * 100;
+                progressBar.style.width = `${progress}%`;
+            }
+            window.addEventListener('scroll', updateProgress);
+            updateProgress(); // Initial call
+
+            // --- CLICK FLASHBANG (SURPRISE!) ---
+            document.body.addEventListener('click', (e) => {
+                // Don't flash if clicking a link
+                if (e.target.tagName === 'A') return;
+                
+                mainBody.classList.add('flash-bang');
+                setTimeout(() => {
+                    mainBody.classList.remove('flash-bang');
+                }, 100);
+            });
+
+            // --- NAVIGATION CLICK ---
+            navPips.forEach(pip => {
+                pip.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetSection = document.querySelector(targetId);
+                    if (targetSection) {
+                        targetSection.scrollIntoView({ behavior: 'auto' }); // 'auto' is more brutalist
+                    }
+                });
+            });
+
+            // --- INTERSECTION OBSERVER for ACTIVE NAV ---
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.6 // 60% of the slide must be visible
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        const activePip = document.querySelector(`.nav-pip[href="#${id}"]`);
+                        
+                        // Remove active from all
+                        navPips.forEach(p => p.classList.remove('active'));
+                        
+                        // Add active to current
+                        if (activePip) {
+                            activePip.classList.add('active');
+                        }
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all sections
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            // Set initial active pip (for slide 1)
+            const firstPip = document.querySelector('.nav-pip[data-slide="1"]');
+            if(firstPip) firstPip.classList.add('active');
+        });
+    </script>
+</body>
+</html>
